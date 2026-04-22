@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Daily News | Rescue Khanewal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-form-container {
+            max-width: 800px;
+            margin: 150px auto;
+            background: var(--dark-surface);
+            padding: 50px;
+            border: 1px solid var(--dark-border);
+        }
+        .preview-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid var(--dark-border);
+        }
+    </style>
+</head>
+<body class="editorial-theme">
+    <div class="global-border"></div>
+    <div class="grid-overlay"></div>
+
+    <nav id="navbar" class="scrolled">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <span class="red">RESCUE KHANEWAL</span>
+                <span>Admin Dashboard</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Back to Site</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="admin-form-container">
+            <h2 class="section-title">Add Daily News</h2>
+            <p class="section-subtitle">Post updates directly to the website homepage.</p>
+            
+            <form id="news-form">
+                <div class="form-group">
+                    <label>News Title</label>
+                    <input type="text" id="news-title" placeholder="Enter headline" required>
+                </div>
+                <div class="form-group">
+                    <label>News Description</label>
+                    <textarea id="news-desc" rows="6" placeholder="Write the news content..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Upload Picture</label>
+                    <input type="file" id="news-image" accept="image/*" required>
+                    <img id="image-preview" class="preview-image" alt="Preview">
+                </div>
+                <button type="submit" class="btn btn-primary w-full shadow-lg">Publish News</button>
+            </form>
+        </div>
+
+        <div id="manage-news" class="mt-12">
+            <h3 class="section-title text-center">Managed Posted News</h3>
+            <div id="admin-news-list" class="news-grid mt-8"></div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const newsForm = document.getElementById('news-form');
+            const imageInput = document.getElementById('news-image');
+            const imagePreview = document.getElementById('image-preview');
+            const newsList = document.getElementById('admin-news-list');
+
+            // Image Preview
+            imageInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Load Existing News
+            const loadNews = () => {
+                const news = JSON.parse(localStorage.getItem('rescue_news') || '[]');
+                newsList.innerHTML = '';
+                news.forEach((item, index) => {
+                    const article = document.createElement('article');
+                    article.className = 'news-card';
+                    article.innerHTML = `
+                        <img src="${item.image}" alt="News">
+                        <div class="news-content">
+                            <h3>${item.title}</h3>
+                            <p>${item.desc.substring(0, 100)}...</p>
+                            <button onclick="deleteNews(${index})" class="btn btn-outline" style="padding: 5px 15px; margin-top: 10px; font-size: 10px;">Delete</button>
+                        </div>
+                    `;
+                    newsList.appendChild(article);
+                });
+            };
+
+            // Post News
+            newsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('news-title').value;
+                const desc = document.getElementById('news-desc').value;
+                const image = imagePreview.src;
+
+                const news = JSON.parse(localStorage.getItem('rescue_news') || '[]');
+                news.unshift({ title, desc, image, date: new Date().toLocaleDateString() });
+                localStorage.setItem('rescue_news', JSON.stringify(news));
+
+                alert('News published successfully!');
+                newsForm.reset();
+                imagePreview.style.display = 'none';
+                loadNews();
+            });
+
+            window.deleteNews = (index) => {
+                const news = JSON.parse(localStorage.getItem('rescue_news') || '[]');
+                news.splice(index, 1);
+                localStorage.setItem('rescue_news', JSON.stringify(news));
+                loadNews();
+            };
+
+            loadNews();
+            if (window.lucide) window.lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

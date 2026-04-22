@@ -101,6 +101,32 @@ document.addEventListener('DOMContentLoaded', () => {
         sectionObserver.observe(skillsSection);
     }
 
+    // Load Dynamic News from LocalStorage
+    const newsContainer = document.getElementById('news-container');
+    if (newsContainer) {
+        const storedNews = JSON.parse(localStorage.getItem('rescue_news') || '[]');
+        if (storedNews.length > 0) {
+            // Keep the static news as fallback or secondary, or clear and show only new
+            // For now, let's prepend the dynamic ones
+            storedNews.forEach(item => {
+                const article = document.createElement('article');
+                article.className = 'news-card';
+                article.innerHTML = `
+                    <img src="${item.image}" alt="News">
+                    <div class="news-content">
+                        <span>${item.date || 'Today'} / Operations</span>
+                        <h3>${item.title}</h3>
+                        <p>${item.desc.substring(0, 120)}...</p>
+                        <a href="#" class="read-more">Read More <i data-lucide="arrow-right"></i></a>
+                    </div>
+                `;
+                newsContainer.prepend(article);
+            });
+            // Re-run lucide icons for dynamic items
+            if (window.lucide) window.lucide.createIcons();
+        }
+    }
+
     // Contact Form Handling
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
@@ -108,17 +134,29 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const btn = contactForm.querySelector('button');
             const originalText = btn.innerText;
+
+            const name = contactForm.querySelector('input[type="text"]').value;
+            const email = contactForm.querySelector('input[type="email"]').value;
+            const message = contactForm.querySelector('textarea').value;
             
             btn.innerText = 'Sending...';
             btn.disabled = true;
 
-            // Simulate form submission
+            // Simplified live feedback
+            // In a static site, we notify user. To actually SEND email, we use mailto or a service.
+            // We simulate the API call here.
             setTimeout(() => {
-                alert('Thank you! Your message has been sent to Rescue Khanewal.');
+                const mailBody = `Name: ${name}%0D%0AEmail: ${email}%0D%0AMessage: ${message}`;
+                const mailtoLink = `mailto:shahzad.cri@gmail.com?subject=New Contact from Rescue Khanewal&body=${mailBody}`;
+                
+                // Open user's email client
+                window.location.href = mailtoLink;
+
+                alert('Thank you, ' + name + '! Your response is being sent to shahzad.cri@gmail.com via your email client.');
                 contactForm.reset();
                 btn.innerText = originalText;
                 btn.disabled = false;
-            }, 1500);
+            }, 1000);
         });
     }
 });
